@@ -136,14 +136,37 @@ function initBimEditor() {
   renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
   renderer.setSize(viewport.clientWidth, viewport.clientHeight);
   renderer.setClearColor(new THREE.Color("#0b0d12"));
+  renderer.shadowMap.enabled = true;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   viewport.appendChild(renderer.domElement);
 
   const scene = new THREE.Scene();
 
+  // ---- Textures
+  const texLoader = new THREE.TextureLoader();
+  const loadTexture = (path: string, repeatX = 1, repeatY = 1) => {
+    const tex = texLoader.load(path);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(repeatX, repeatY);
+    tex.colorSpace = THREE.SRGBColorSpace;
+    return tex;
+  };
+
+  const wallColorTex = loadTexture("/textures/wall_color.png", 0.5, 0.5);
+  const wallRoughTex = loadTexture("/textures/wall_roughness.png", 0.5, 0.5);
+  const windowFrameTex = loadTexture("/textures/window_frame.png", 1, 1);
+  const windowGlassTex = loadTexture("/textures/window_glass.png", 1, 1);
+
   // Lights
   scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-  const dir = new THREE.DirectionalLight(0xffffff, 0.8);
-  dir.position.set(5, 10, 7);
+  const dir = new THREE.DirectionalLight(0xffffff, 1.2);
+  dir.position.set(10, 20, 15);
+  dir.castShadow = true;
+  // Shadows need proper bounds
+  dir.shadow.camera.left = -20;
+  dir.shadow.camera.right = 20;
+  dir.shadow.camera.top = 20;
+  dir.shadow.camera.bottom = -20;
   scene.add(dir);
 
   // Helpers
@@ -181,6 +204,34 @@ function initBimEditor() {
   let selected: THREE.Object3D | null = null;
   let editMode: XformMode = "translate";
 
+  // Materials
+  const matWall = new THREE.MeshStandardMaterial({
+    map: wallColorTex,
+    roughnessMap: wallRoughTex,
+    roughness: 1.0,
+    metalness: 0.1,
+    side: THREE.DoubleSide,
+    color: 0xffffff
+  });
+
+  const matWindowFrame = new THREE.MeshStandardMaterial({
+    map: windowFrameTex,
+    roughness: 0.4,
+    metalness: 0.8,
+    side: THREE.DoubleSide,
+    color: 0x333333
+  });
+
+  const matWindowGlass = new THREE.MeshStandardMaterial({
+    map: windowGlassTex,
+    roughness: 0.1,
+    metalness: 0.1,
+    transparent: true,
+    opacity: 0.4,
+    side: THREE.DoubleSide,
+    color: 0x88ccff
+  });
+
   // Wall building state
   const ghostWall = new THREE.Mesh(
     new THREE.BoxGeometry(1, 3, 0.2),
@@ -196,10 +247,6 @@ function initBimEditor() {
   // Root for imported + created objects
   const root = new THREE.Group();
   scene.add(root);
-
-  // Materials
-  const matWall = new THREE.MeshStandardMaterial({ color: 0x7adf9b, roughness: 0.8, metalness: 0.0 });
-  const matWindow = new THREE.MeshStandardMaterial({ color: 0x6aa7ff, roughness: 0.3, metalness: 0.0, transparent: true, opacity: 0.75 });
 
   function setSelected(obj: THREE.Object3D | null) {
     selected = obj;
@@ -273,18 +320,34 @@ function initBimEditor() {
     const geom = new THREE.BoxGeometry(4, 3, 0.2);
     const mesh = new THREE.Mesh(geom, matWall);
     mesh.position.set(0, 1.5, 0);
+    mesh.castShadow = true;
+    mesh.receiveShadow = true;
     mesh.name = `Wall_${Date.now()}`;
     root.add(mesh);
     setSelected(mesh);
   }
 
   function addWindow() {
-    const geom = new THREE.BoxGeometry(1.2, 1.2, 0.2);
-    const mesh = new THREE.Mesh(geom, matWindow);
-    mesh.position.set(0, 1.4, 0.35);
-    mesh.name = `Window_${Date.now()}`;
-    root.add(mesh);
-    setSelected(mesh);
+    const winGroup = new THREE.Group();
+    winGroup.name = `Window_${Date.now()}`;
+
+    // Frame (outer)
+    const frameGeom = new THREE.BoxGeometry(1.4, 1.4, 0.25);
+    const frameMesh = new THREE.Mesh(frameGeom, matWindowFrame);
+    frameMesh.castShadow = true;
+    frameMesh.receiveShadow = true;
+    winGroup.add(frameMesh);
+
+    // Glass (inner)
+    const glassGeom = new THREE.BoxGeometry(1.2, 1.2, 0.1);
+    const glassMesh = new THREE.Mesh(glassGeom, matWindowGlass);
+    glassMesh.castShadow = true;
+    glassMesh.receiveShadow = true;
+    winGroup.add(glassMesh);
+
+    winGroup.position.set(0, 1.4, 0.35);
+    root.add(winGroup);
+    setSelected(winGroup);
   }
 
   function clearAll() {
@@ -351,7 +414,11 @@ function initBimEditor() {
     const hits = raycaster.intersectObjects(root.children, true);
 
     if (hits.length > 0) {
-      const hit = hits[0].object;
+      // Find the top-level parent in root
+      let hit = hits[0].object;
+      while (hit.parent && hit.parent !== root) {
+        hit = hit.parent;
+      }
       setSelected(hit);
     } else {
       setSelected(null);
