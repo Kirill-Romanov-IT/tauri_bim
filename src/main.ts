@@ -15,19 +15,39 @@ const app = document.querySelector<HTMLDivElement>("#app")!;
 // ---- HTML Templates
 const START_SCREEN_HTML = `
   <div class="start-screen" id="startScreen">
-    <div class="logo">BIM MVP</div>
-    <div class="cards">
-      <div class="start-card" id="btnCreate">
-        <div class="icon">🏗️</div>
-        <div class="title">Новый проект</div>
-        <div class="desc">Начать работу в пустом пространстве</div>
+    <aside class="start-sidebar">
+      <div class="sidebar-logo"></div>
+      <div class="nav-group">
+        <div class="nav-title">МОДЕЛИ</div>
+        <button class="nav-btn" id="btnOpenModel">Открыть...</button>
+        <button class="nav-btn" id="btnCreateModel">Создать</button>
       </div>
-      <div class="start-card" id="btnOpen">
-        <div class="icon">📁</div>
-        <div class="title">Открыть проект</div>
-        <div class="desc">Загрузить существующий файл .glb, .gltf или .obj</div>
+      <div class="nav-group">
+        <div class="nav-title">СЕМЕЙСТВА</div>
+        <button class="nav-btn" id="btnOpenFamily">Открыть...</button>
+        <button class="nav-btn" id="btnCreateFamily">Создать</button>
       </div>
-    </div>
+      <div class="nav-footer">Онлайн справка</div>
+    </aside>
+    <main class="start-main">
+      <h1 class="main-title">Последние файлы</h1>
+      <section class="start-section">
+        <div class="section-header">МОДЕЛИ</div>
+        <div class="start-grid">
+          <div class="start-card"><div class="card-thumb"></div><div class="card-info"><div class="card-title">АР_здание_1</div></div></div>
+          <div class="start-card"><div class="card-thumb"></div><div class="card-info"><div class="card-title">КР_здание_1</div></div></div>
+          <div class="start-card"><div class="card-thumb"></div><div class="card-info"><div class="card-title">ЭОМ_здание_1</div></div></div>
+        </div>
+      </section>
+      <section class="start-section">
+        <div class="section-header">СЕМЕЙСТВА</div>
+        <div class="start-grid">
+          <div class="start-card"><div class="card-thumb"></div><div class="card-info"><div class="card-title">Сеймейство_1</div></div></div>
+          <div class="start-card"><div class="card-thumb"></div><div class="card-info"><div class="card-title">Семейство_2</div></div></div>
+          <div class="start-card"><div class="card-thumb"></div><div class="card-info"><div class="card-title">ЭОМ_здание_1</div></div></div>
+        </div>
+      </section>
+    </main>
   </div>
 `;
 
@@ -95,12 +115,14 @@ function showEditor() {
 }
 
 // Start screen events
-document.getElementById("btnCreate")?.addEventListener("click", () => {
+document.getElementById("btnCreateModel")?.addEventListener("click", () => {
+  showEditor();
+});
+document.getElementById("btnCreateFamily")?.addEventListener("click", () => {
   showEditor();
 });
 
-document.getElementById("btnOpen")?.addEventListener("click", () => {
-  // Reuse the existing GLB loader logic for "Open"
+const handleOpenFile = () => {
   const input = document.createElement("input");
   input.type = "file";
   input.accept = ".glb,.gltf,.obj";
@@ -120,7 +142,10 @@ document.getElementById("btnOpen")?.addEventListener("click", () => {
     }, 100);
   };
   input.click();
-});
+};
+
+document.getElementById("btnOpenModel")?.addEventListener("click", handleOpenFile);
+document.getElementById("btnOpenFamily")?.addEventListener("click", handleOpenFile);
 
 
 // ---- BIM Editor Initialization

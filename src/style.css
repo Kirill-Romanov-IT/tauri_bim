@@ -87,68 +87,130 @@ canvas {
   width: 100%;
   height: 100%;
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: linear-gradient(135deg, #0b0d12 0%, #1a1e26 100%);
+  background: #FFFFFF;
   z-index: 100;
+  overflow: hidden;
+  color: #000000;
 }
 
-.start-screen .logo {
-  font-size: 48px;
-  font-weight: 800;
-  letter-spacing: -2px;
-  margin-bottom: 40px;
-  background: linear-gradient(to right, #7adf9b, #6aa7ff);
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-}
-
-.start-screen .cards {
+.start-sidebar {
+  width: 225px;
+  height: 100%;
+  background: #EEEEEE;
+  border-right: 1px solid rgba(0, 0, 0, 0.05);
   display: flex;
+  flex-direction: column;
+  padding: 40px 24px;
+}
+
+.start-sidebar .sidebar-logo {
+  width: 32px;
+  height: 32px;
+  background: #D9D9D9;
+  border-radius: 50%;
+  margin-bottom: 48px;
+}
+
+.start-sidebar .nav-group {
+  margin-bottom: 32px;
+}
+
+.start-sidebar .nav-title {
+  font-size: 11px;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.4);
+  letter-spacing: 1px;
+  margin-bottom: 12px;
+}
+
+.start-sidebar .nav-btn {
+  display: block;
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  border: none;
+  padding: 8px 0;
+  font-size: 14px;
+  color: rgba(0, 0, 0, 0.7);
+  transition: color 0.2s;
+}
+
+.start-sidebar .nav-btn:hover {
+  color: #000;
+  transform: none;
+}
+
+.start-sidebar .nav-footer {
+  margin-top: auto;
+  font-size: 13px;
+  color: #0696D8;
+  cursor: pointer;
+  font-weight: 500;
+}
+
+.start-main {
+  flex: 1;
+  padding: 60px 80px;
+  overflow-y: auto;
+}
+
+.start-main .main-title {
+  font-size: 32px;
+  font-weight: 400;
+  margin-bottom: 48px;
+  color: #000000;
+}
+
+.start-section {
+  margin-bottom: 48px;
+}
+
+.start-section .section-header {
+  font-size: 12px;
+  font-weight: 700;
+  color: rgba(0, 0, 0, 0.3);
+  margin-bottom: 20px;
+  letter-spacing: 0.5px;
+}
+
+.start-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
   gap: 24px;
 }
 
 .start-card {
-  width: 240px;
-  height: 280px;
-  padding: 32px;
-  border-radius: 24px;
-  background: rgba(255, 255, 255, 0.03);
-  border: 1px solid rgba(255, 255, 255, 0.1);
-  backdrop-filter: blur(12px);
+  background: #FFFFFF;
+  border: 1px solid rgba(0, 0, 0, 0.1);
+  border-radius: 4px;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  text-align: center;
   cursor: pointer;
-  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  transition: all 0.2s ease;
+  overflow: hidden;
 }
 
 .start-card:hover {
-  background: rgba(255, 255, 255, 0.06);
-  border-color: rgba(255, 255, 255, 0.2);
-  transform: translateY(-8px);
-  box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+  border-color: #0696D8;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
 }
 
-.start-card .icon {
-  font-size: 40px;
-  margin-bottom: 20px;
+.start-card .card-thumb {
+  height: 140px;
+  background: #D9D9D9;
 }
 
-.start-card .title {
-  font-size: 18px;
-  font-weight: 600;
-  margin-bottom: 12px;
+.start-card .card-info {
+  padding: 12px 16px;
+  background: #F8F8F8;
+  border-top: 1px solid rgba(0, 0, 0, 0.05);
 }
 
-.start-card .desc {
+.start-card .card-title {
   font-size: 13px;
-  color: rgba(255, 255, 255, 0.5);
-  line-height: 1.5;
+  font-weight: 500;
+  color: #000000;
 }
 
 .hidden {
