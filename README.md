@@ -1,7 +1,68 @@
-# Tauri + Vanilla TS
+# BIM MVP (Building Information Modeling Platform)
 
-This template should help get you started developing with Tauri in vanilla HTML, CSS and Typescript.
+BIM MVP — это современное десктопное приложение для проектирования и визуализации зданий, построенное на стеке **Tauri**, **React** и **Three.js**. Проект представляет собой легкий и быстрый CAD-редактор, ориентированный на работу с архитектурными элементами (стены, окна) и импорт сторонних 3D-моделей.
 
-## Recommended IDE Setup
+## 🚀 Основные возможности
 
-- [VS Code](https://code.visualstudio.com/) + [Tauri](https://marketplace.visualstudio.com/items?itemName=tauri-apps.tauri-vscode) + [rust-analyzer](https://marketplace.visualstudio.com/items?itemName=rust-lang.rust-analyzer)
+- **3D Вьюпорт**: Интерактивная сцена на Three.js с поддержкой Orbit controls.
+- **Инструменты проектирования**:
+  - Создание стен и окон через интерфейс.
+  - Режим свободного рисования стен (Draw Wall) простым перетаскиванием мыши.
+- **Трансформация объектов**: Полноценное перемещение, вращение и масштабирование объектов с помощью Gizmo (клавиши `W`, `E`, `R`).
+- **Управление камерой**: Быстрое переключение между видами (Перспектива, Сверху, Спереди, Справа).
+- **Импорт моделей**: Поддержка форматов `.glb`, `.gltf` и `.obj` для загрузки внешних ассетов.
+- **Современный UI**: Премиальный стартовый экран и функциональная боковая панель для управления сценой.
+
+## 🛠 Технологический стек
+
+- **Frontend**: [React 19](https://reactjs.org/), [TypeScript](https://www.typescriptlang.org/)
+- **Build Tool**: [Vite](https://vitejs.dev/)
+- **3D Engine**: [Three.js](https://threejs.org/)
+- **Desktop Wrapper**: [Tauri v2](https://tauri.app/) (Rust)
+- **Styling**: Vanilla CSS (Custom design system)
+
+## 📦 Быстрый старт
+
+### Требования
+- [Node.js](https://nodejs.org/) (рекомендуется LTS версия)
+- [Rust](https://www.rust-lang.org/) (для сборки Tauri)
+
+### Установка зависимостей
+```bash
+npm install
+```
+
+### Запуск в режиме разработки
+```bash
+npm run tauri dev
+```
+
+### Сборка приложения
+```bash
+npm run build
+npm run tauri build
+```
+
+## 🎮 Управление в редакторе
+
+- **ЛКМ по объекту**: Выделение.
+- **Gizmo (стрелки/кольца)**: Трансформация объекта.
+- **Клавиши быстрого доступа**:
+  - `W` — Перевод Gizmo в режим **Перемещения**.
+  - `E` — Перевод Gizmo в режим **Вращения**.
+  - `R` — Перевод Gizmo в режим **Масштабирования**.
+  - `Esc` — Снять выделение с объекта.
+- **Мышь**:
+  - Вращение камеры (Orbit).
+  - Колесо мыши — приближение/удаление.
+
+## 📂 Структура проекта
+
+- `src/` — Исходный код фронтенда (React).
+  - `bim/` — Ядро 3D-движка (BimEngine).
+  - `components/` — UI компоненты (StartScreen, EditorLayout).
+- `src-tauri/` — Конфигурация и код Rust для Tauri.
+- `public/` — Статические ассеты и текстуры.
+
+---
+Разработано с ❤️ для BIM-энтузиастов.
