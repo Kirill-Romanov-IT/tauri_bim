@@ -10,20 +10,41 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart, onOpenFile })
         <div className="start-screen" id="startScreen">
             <aside className="start-sidebar">
                 <div className="sidebar-logo"></div>
+
                 <div className="nav-group">
                     <div className="nav-title">МОДЕЛИ</div>
-                    <button className="nav-btn" onClick={onOpenFile}>Открыть...</button>
-                    <button className="nav-btn" onClick={onStart}>Создать</button>
+                    <div className="nav-btn-container">
+                        <button className="nav-btn-rect" onClick={onOpenFile}>Открыть...</button>
+                    </div>
+                    <div className="nav-btn-container">
+                        <button className="nav-btn-rect" onClick={onStart}>Создать</button>
+                    </div>
                 </div>
+
                 <div className="nav-group">
                     <div className="nav-title">СЕМЕЙСТВА</div>
-                    <button className="nav-btn" onClick={onOpenFile}>Открыть...</button>
-                    <button className="nav-btn" onClick={onStart}>Создать</button>
+                    <div className="nav-btn-container">
+                        <button className="nav-btn-rect" onClick={onOpenFile}>Открыть...</button>
+                    </div>
+                    <div className="nav-btn-container">
+                        <button className="nav-btn-rect" onClick={onStart}>Создать</button>
+                    </div>
                 </div>
+
+                <div className="nav-divider-white">
+                    <div className="nav-item-blue">Последние файлы</div>
+                </div>
+                <div className="nav-divider-grey">
+                    <div className="nav-item-black">Моя аналитика</div>
+                </div>
+
                 <div className="nav-footer">Онлайн справка</div>
             </aside>
+
             <main className="start-main">
-                <h1 className="main-title">Последние файлы</h1>
+
+                <h1>Последние файлы</h1>
+
                 <section className="start-section">
                     <div className="section-header">МОДЕЛИ</div>
                     <div className="start-grid">
@@ -41,6 +62,7 @@ export const StartScreen: React.FC<StartScreenProps> = ({ onStart, onOpenFile })
                         </div>
                     </div>
                 </section>
+
                 <section className="start-section">
                     <div className="section-header">СЕМЕЙСТВА</div>
                     <div className="start-grid">

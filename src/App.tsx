@@ -1,12 +1,12 @@
-import { useState } from 'react';
-import { StartScreen } from './components/StartScreen';
-import { EditorLayout } from './components/EditorLayout';
-import './style.css';
+import React, { useState, useEffect } from "react";
+import { StartScreen } from "./components/StartScreen";
 
-function App() {
-    const [view, setView] = useState<'start' | 'editor'>('start');
+export const App: React.FC = () => {
+    const [view, setView] = useState<"start" | "editor">("start");
 
-    const handleStart = () => setView('editor');
+    const handleStart = () => {
+        setView("editor");
+    };
 
     const handleOpenFile = () => {
         const input = document.createElement("input");
@@ -15,30 +15,78 @@ function App() {
         input.onchange = () => {
             const file = input.files?.[0];
             if (!file) return;
-            // In a real app we would pass this file to EditorLayout
-            // For now just switching view, EditorLayout handles its own loading via buttons
-            // But to support "Open..." from start screen, we might need a context or prop
-            setView('editor');
-
-            // HACK: Start screen creates editor, we need a way to pass the file to be loaded
-            // Ideally we use a global store or context. 
-            // For this MVP step, let's just let the user re-load in editor or we can implement a simple prop pass
-            // But the BimEngine is inside EditorLayout...
-            // Let's postpone auto-load feature refactor for next iteration or use a small timeout hack if needed
-
-            // To make it robust:
-            // 1. App state holds "fileToLoad"
-            // 2. EditorLayout effect checks "fileToLoad"
+            setView("editor");
+            // We'll expose a global or use a ref to load the file in Three.js
+            setTimeout(() => {
+                const win = window as any;
+                if (file.name.endsWith(".obj")) {
+                    win.loadOBJFromFile?.(file);
+                } else {
+                    win.loadGLBFromFile?.(file);
+                }
+            }, 100);
         };
         input.click();
     };
 
-    return (
-        <>
-            {view === 'start' && <StartScreen onStart={handleStart} onOpenFile={handleOpenFile} />}
-            {view === 'editor' && <EditorLayout />}
-        </>
-    );
-}
+    useEffect(() => {
+        if (view === "editor") {
+            // @ts-ignore
+            window.initBimEditor?.();
+        }
+    }, [view]);
 
-export default App;
+    return (
+        <div id="app-root" style={{ width: '100%', height: '100%' }}>
+            {view === "start" ? (
+                <StartScreen onStart={handleStart} onOpenFile={handleOpenFile} />
+            ) : (
+                <div className="layout" id="editorLayout">
+                    <aside className="sidebar">
+                        <div>
+                            <div className="h">BIM MVP</div>
+                            <div className="small">Вьюпорт: орбита, виды, добавление “стены/окна”, выделение и перемещение.</div>
+                        </div>
+                        <div className="pill" id="status">Selected: —</div>
+                        <div>
+                            <div className="h">View</div>
+                            <div className="btnrow">
+                                <button id="viewPersp">Perspective</button>
+                                <button id="viewTop">Top</button>
+                                <button id="viewFront">Front</button>
+                                <button id="viewRight">Right</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div className="h">Edit</div>
+                            <div className="btnrow">
+                                <button id="addWall">Add Wall</button>
+                                <button id="addWindow">Add Window</button>
+                                <button id="modeBuild">Draw Wall (Drag)</button>
+                                <button id="modeMove">Move (W)</button>
+                                <button id="modeRot">Rotate (E)</button>
+                                <button id="modeScale">Scale (R)</button>
+                            </div>
+                        </div>
+                        <div>
+                            <div className="h">Model</div>
+                            <div className="btnrow">
+                                <button id="loadGlb">Load .glb/.gltf</button>
+                                <button id="loadObj">Load .obj</button>
+                                <button id="clear">Clear</button>
+                            </div>
+                        </div>
+                        <div className="small">
+                            Управление:
+                            <br />• ЛКМ по объекту — выбрать
+                            <br />• Gizmo — двигать/крутить/масштаб
+                            <br />• W/E/R — режимы Move/Rotate/Scale
+                            <br />• Esc — снять выделение
+                        </div>
+                    </aside>
+                    <main className="viewport" id="viewport"></main>
+                </div>
+            )}
+        </div>
+    );
+};
